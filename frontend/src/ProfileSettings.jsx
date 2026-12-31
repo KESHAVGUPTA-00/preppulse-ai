@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { Lock, Send, CheckCircle2, Clock } from "lucide-react";
 
+const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
+
 export default function ProfileSettings({ user }) {
   const [dbUser, setDbUser] = useState(null);
   const [showForm, setShowForm] = useState(false);
@@ -14,7 +16,7 @@ export default function ProfileSettings({ user }) {
   // Sync user with MongoDB to fetch locked PP-2026-XXXX ID
   useEffect(() => {
     if (!user?.email) return;
-    fetch("http://localhost:5000/api/user/sync", {
+    fetch(`${API_BASE}/api/user/sync`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -40,7 +42,7 @@ export default function ProfileSettings({ user }) {
     setLoading(true);
     setMsg("");
     try {
-      const res = await fetch("http://localhost:5000/api/user/request-change", {
+      const res = await fetch(`${API_BASE}/api/user/request-change`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

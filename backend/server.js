@@ -14,6 +14,9 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+const PORT = process.env.PORT || 5000;
+const BASE_URL = (process.env.BASE_URL || `http://localhost:${PORT}`).replace(/\/$/, "");
+
 // --- MONGODB CONNECTION ---
 if (process.env.MONGO_URI) {
     mongoose
@@ -303,8 +306,8 @@ app.post("/api/premium/request", async (req, res) => {
 
         premiumUsers.set(cleanEmail, "pending");
 
-        const approveUrl = `http://localhost:5000/api/premium/decide?email=${encodeURIComponent(cleanEmail)}&decision=approved`;
-        const rejectUrl = `http://localhost:5000/api/premium/decide?email=${encodeURIComponent(cleanEmail)}&decision=rejected`;
+        const approveUrl = `${BASE_URL}/api/premium/decide?email=${encodeURIComponent(cleanEmail)}&decision=approved`;
+        const rejectUrl = `${BASE_URL}/api/premium/decide?email=${encodeURIComponent(cleanEmail)}&decision=rejected`;
 
         console.log(`\n[PREMIUM REQUEST] ${name} (${cleanEmail}) - ${college || "N/A"} | Role: ${targetRole || "N/A"}`);
         console.log(`-> APPROVE: ${approveUrl}`);
@@ -489,8 +492,8 @@ app.post("/api/user/request-change", async (req, res) => {
         };
         await user.save();
 
-        const approveUrl = `http://localhost:5000/api/user/decide-change?email=${encodeURIComponent(cleanEmail)}&decision=approved`;
-        const rejectUrl = `http://localhost:5000/api/user/decide-change?email=${encodeURIComponent(cleanEmail)}&decision=rejected`;
+        const approveUrl = `${BASE_URL}/api/user/decide-change?email=${encodeURIComponent(cleanEmail)}&decision=approved`;
+        const rejectUrl = `${BASE_URL}/api/user/decide-change?email=${encodeURIComponent(cleanEmail)}&decision=rejected`;
 
         console.log(`\n[PROFILE CHANGE REQUEST] ${user.uniqueId} (${cleanEmail})`);
         console.log(`-> APPROVE: ${approveUrl}`);
@@ -562,7 +565,7 @@ app.get("/api/user/decide-change", async (req, res) => {
         res.status(500).send("<h2>Something went wrong.</h2>");
     }
 });
-const PORT = process.env.PORT || 5000;
+
 app.listen(PORT, () => {
-    console.log(`Server running on http://localhost:${PORT}`);
+    console.log(`Server running on ${BASE_URL}`);
 });
