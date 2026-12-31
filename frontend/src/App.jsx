@@ -34,7 +34,7 @@ import {
   Mail,
 } from "lucide-react";
 
-const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API_BASE = import.meta.env.VITE_API_URL || "https://preppulse-ai-wpn8.onrender.com";
 
 const ATS_TEMPLATE = `FULL NAME
 City, State | Phone: +91-XXXXXXXXXX | Email: you@example.com
