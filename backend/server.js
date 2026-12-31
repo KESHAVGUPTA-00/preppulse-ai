@@ -279,7 +279,7 @@ app.get("/api/premium/status", (req, res) => {
     res.json({ status: premiumUsers.get(email) || "none" });
 });
 
-// 7. Submit Placement 360° Premium Access Request (Sends Email to Admin)
+// 7. Submit Placement 360° Premium Access Request (Sends Email in Background)
 app.post("/api/premium/request", async (req, res) => {
     try {
         const { name, email, college, targetRole } = req.body;
@@ -314,28 +314,28 @@ app.post("/api/premium/request", async (req, res) => {
         console.log(`-> REJECT:  ${rejectUrl}\n`);
 
         if (process.env.EMAIL_PASS) {
-            await transporter.sendMail({
-                from: `"PrepPulse AI" <${process.env.ADMIN_EMAIL || "keshavgupta3354@gmail.com"}>`,
-                to: process.env.ADMIN_EMAIL || "keshavgupta3354@gmail.com",
-                subject: `Placement 360° Access Request: ${name}`,
-                html: `
-                    <h2>New Placement 360° Premium Request</h2>
-                    <p><strong>Name:</strong> ${name}</p>
-                    <p><strong>Email:</strong> ${cleanEmail}</p>
-                    <p><strong>College:</strong> ${college || "Not specified"}</p>
-                    <p><strong>Target Role:</strong> ${targetRole || "Not specified"}</p>
-                    <br/>
-                    <a href="${approveUrl}" style="padding:10px 18px;background:#10b981;color:#fff;text-decoration:none;border-radius:6px;margin-right:10px;">Approve Access</a>
-                    <a href="${rejectUrl}" style="padding:10px 18px;background:#ef4444;color:#fff;text-decoration:none;border-radius:6px;">Reject Request</a>
-                `,
-            });
+            transporter
+                .sendMail({
+                    from: `"PrepPulse AI" <${process.env.ADMIN_EMAIL || "keshavgupta3354@gmail.com"}>`,
+                    to: process.env.ADMIN_EMAIL || "keshavgupta3354@gmail.com",
+                    subject: `Placement 360° Access Request: ${name}`,
+                    html: `
+                        <h2>New Placement 360° Premium Request</h2>
+                        <p><strong>Name:</strong> ${name}</p>
+                        <p><strong>Email:</strong> ${cleanEmail}</p>
+                        <p><strong>College:</strong> ${college || "Not specified"}</p>
+                        <p><strong>Target Role:</strong> ${targetRole || "Not specified"}</p>
+                        <br/>
+                        <a href="${approveUrl}" style="padding:10px 18px;background:#10b981;color:#fff;text-decoration:none;border-radius:6px;margin-right:10px;">Approve Access</a>
+                        <a href="${rejectUrl}" style="padding:10px 18px;background:#ef4444;color:#fff;text-decoration:none;border-radius:6px;">Reject Request</a>
+                    `,
+                })
+                .catch((err) => console.error("Email send error (background):", err.message));
         }
 
         res.json({
             status: "pending",
-            message: process.env.EMAIL_PASS
-                ? "Request submitted! Admin has been notified via email."
-                : "Request submitted! (Check backend terminal for instant Approve/Reject link.)",
+            message: "Request submitted! Admin has been notified (check email or Render Logs for Approve/Reject link).",
         });
     } catch (error) {
         console.error("Premium Request Error:", error);
@@ -468,7 +468,7 @@ app.post("/api/user/sync", async (req, res) => {
     }
 });
 
-// 13. Request Profile / Unique ID Change (Sends Approval Email to Admin)
+// 13. Request Profile / Unique ID Change (Sends Approval Email in Background)
 app.post("/api/user/request-change", async (req, res) => {
     try {
         const { email, newName, newCollege, newBranch, reason } = req.body;
@@ -500,11 +500,12 @@ app.post("/api/user/request-change", async (req, res) => {
         console.log(`-> REJECT:  ${rejectUrl}\n`);
 
         if (process.env.EMAIL_PASS) {
-            await transporter.sendMail({
-                from: `"PrepPulse AI" <${process.env.ADMIN_EMAIL || "keshavgupta3354@gmail.com"}>`,
-                to: process.env.ADMIN_EMAIL || "keshavgupta3354@gmail.com",
-                subject: `Profile / ID Change Request: ${user.uniqueId} (${user.name})`,
-                html: `
+            transporter
+                .sendMail({
+                    from: `"PrepPulse AI" <${process.env.ADMIN_EMAIL || "keshavgupta3354@gmail.com"}>`,
+                    to: process.env.ADMIN_EMAIL || "keshavgupta3354@gmail.com",
+                    subject: `Profile / ID Change Request: ${user.uniqueId} (${user.name})`,
+                    html: `
           <h2>Profile / Registration ID Change Request</h2>
           <p><strong>Current ID:</strong> ${user.uniqueId} (Will be regenerated on approval)</p>
           <p><strong>Email:</strong> ${cleanEmail}</p>
@@ -516,7 +517,8 @@ app.post("/api/user/request-change", async (req, res) => {
           <a href="${approveUrl}" style="padding:10px 18px;background:#10b981;color:#fff;text-decoration:none;border-radius:6px;margin-right:10px;">Approve & Update</a>
           <a href="${rejectUrl}" style="padding:10px 18px;background:#ef4444;color:#fff;text-decoration:none;border-radius:6px;">Reject Request</a>
         `,
-            });
+                })
+                .catch((err) => console.error("Profile change email error (background):", err.message));
         }
 
         res.json({
